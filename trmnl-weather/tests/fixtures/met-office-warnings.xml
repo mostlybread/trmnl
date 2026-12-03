@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+<title>Met Office warnings for London &amp; South East England</title>
+<link>https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings</link>
+<item>
+<title>Yellow warning of wind affecting London &amp; South East England</title>
+<link>https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings#?id=aaa&amp;referrer=rss</link>
+<description>Yellow warning of wind affecting London &amp; South East England: Greater London, Kent, Surrey valid from 0600 Sat 05 Dec to 2100 Sat 05 Dec</description>
+<pubDate>Thu, 03 Dec 2026 10:52:00 GMT</pubDate>
+</item>
+<item>
+<title>Amber warning of rain affecting London &amp; South East England</title>
+<link>https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings#?id=bbb&amp;referrer=rss</link>
+<description>Amber warning of rain affecting London &amp; South East England: Greater London, Surrey valid from 1200 Thu 03 Dec to 0000 Fri 04 Dec</description>
+<pubDate>Thu, 03 Dec 2026 10:52:00 GMT</pubDate>
+</item>
+<item>
+<title>Yellow warning of snow, ice affecting London &amp; South East England</title>
+<link>https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings#?id=ccc&amp;referrer=rss</link>
+<description>Yellow warning of snow, ice affecting London &amp; South East England: Kent, East Sussex valid from 1800 Thu 03 Dec to 1000 Fri 04 Dec</description>
+<pubDate>Thu, 03 Dec 2026 10:52:00 GMT</pubDate>
+</item>
+<item>
+<title>Yellow warning of fog affecting London &amp; South East England</title>
+<link>https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings#?id=ddd&amp;referrer=rss</link>
+<description>Yellow warning of fog affecting London &amp; South East England: Greater London valid from 0000 Thu 03 Dec to 1000 Thu 03 Dec</description>
+<pubDate>Wed, 02 Dec 2026 20:00:00 GMT</pubDate>
+</item>
+</channel>
+</rss>

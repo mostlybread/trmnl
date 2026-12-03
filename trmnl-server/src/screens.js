@@ -3,6 +3,7 @@
 
 import { Liquid } from 'liquidjs';
 import plugins from './plugins.generated.js';
+import { fetchWarnings } from './warnings.js';
 
 export const SCREENS = Object.keys(plugins);
 
@@ -84,8 +85,13 @@ export async function screenData(name, env) {
   const fill = (text) => liquid.parseAndRender(text, fields);
   const urls = await Promise.all(plugin.polling_urls.map(fill));
   const headers = parseHeaders(await fill(plugin.polling_headers || ''));
-  const responses = await Promise.all(urls.map((u) => poll(u, headers, env)));
+  // The weather screen also gets any Met Office warnings in force, as `warnings`.
+  const [responses, warnings] = await Promise.all([
+    Promise.all(urls.map((u) => poll(u, headers, env))),
+    name === 'weather' ? fetchWarnings(env) : null,
+  ]);
   const data = responses.length === 1 ? responses[0] : Object.fromEntries(responses.map((r, i) => [`IDX_${i}`, r]));
+  if (warnings) data.warnings = warnings;
   return { fields, data };
 }
 

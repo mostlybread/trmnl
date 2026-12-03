@@ -3,6 +3,14 @@
     <span class="wx-date">{{ today }}</span>
     <span class="wx-place">{{ place }}</span>
   </div>
+  {%- if warnings.size > 0 %}
+  {%- assign w = warnings[0] %}
+  <div class="wx-warning">
+    <span class="wx-warning-level">{% render "warning_sign" %}{{ w.level }} warning</span>
+    <span class="wx-warning-kind">{{ w.kind }}</span>
+    <span class="wx-warning-when">{{ w.when }}</span>
+  </div>
+  {%- endif %}
   <div class="wx-body">
     <div class="flex flex--col flex--left gap--small wx-main">
       <div class="flex flex--row flex--left flex--center-y gap--large w--full">
@@ -27,7 +35,17 @@
     <div class="wx-days--cards">
       {% render "day_card", daily: daily, i: 1, label: "Tomorrow", size: 60 %}
       {% render "day_card", daily: daily, i: 2, label: nil, size: 60 %}
+      {%- if warnings.size > 1 %}
+      {%- comment -%} A second warning takes the third day's place {%- endcomment -%}
+      {%- assign w = warnings[1] %}
+      <div class="wx-card wx-card--warning">
+        <div class="wx-card-name">{% render "warning_sign" %} {{ w.level }} warning</div>
+        <div class="wx-warning-kind">{{ w.kind }}</div>
+        <div class="wx-card-words">{{ w.when }}{% if warnings.size > 2 %}, +{{ warnings.size | minus: 2 }} more{% endif %}</div>
+      </div>
+      {%- else %}
       {% render "day_card", daily: daily, i: 3, label: nil, size: 60 %}
+      {%- endif %}
     </div>
   </div>
 </div>

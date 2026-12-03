@@ -38,6 +38,20 @@ for (const a of arrivals) a.expectedArrival = new Date(Date.parse(a.expectedArri
 
 let browserFails = false;
 let raining = false; // what the rain check sees
+let warningsOn = true; // whether the Met Office feed has warnings for London
+// The warnings feed with its times moved to today: amber rain now until midnight, yellow wind in two days.
+const warningsXml = () => {
+  const fmt = (d) => {
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', hourCycle: 'h23', weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+      .formatToParts(d).reduce((o, x) => ({ ...o, [x.type]: x.value }), {});
+    return `${p.hour}${p.minute} ${p.weekday} ${p.day} ${p.month}`;
+  };
+  const day = (n, h) => { const d = new Date(); d.setUTCHours(h, 0, 0, 0); d.setUTCDate(d.getUTCDate() + n); return d; };
+  const xml = readFileSync(join(here, '../../trmnl-weather/tests/fixtures/met-office-warnings.xml'), 'utf8');
+  return (process.env.ONE_WARNING ? xml.replace('Greater London, Kent, Surrey', 'Kent, Surrey') : xml)
+    .replace(/valid from 1200 Thu 03 Dec to 0000 Fri 04 Dec/, `valid from ${fmt(new Date(Date.now() - 3600_000))} to ${fmt(day(1, 0))}`)
+    .replace(/valid from 0600 Sat 05 Dec to 2100 Sat 05 Dec/, `valid from ${fmt(day(2, 6))} to ${fmt(day(2, 21))}`);
+};
 const tiles = join(here, '../../trmnl-radar/tests/fixtures/tiles');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const calls = [];
@@ -53,6 +67,9 @@ globalThis.fetch = async (input, init = {}) => {
     return reply(fixture('../trmnl-transport/tests/fixtures/rail-denmark-hill.json'));
   }
   if (url.includes('GetDepartureBoard/EDW')) return reply(fixture('../trmnl-transport/tests/fixtures/rail-east-dulwich.json'));
+  if (url.includes('WarningsRSS/Region/se')) {
+    return new Response(warningsOn ? warningsXml() : '<rss><channel></channel></rss>', { headers: { 'content-type': 'application/rss+xml' } });
+  }
   if (url.includes('api.rainviewer.com')) return reply(fixture('../trmnl-radar/tests/fixtures/rainviewer-maps.json'));
   if (url.includes('api.open-meteo.com') && url.includes('minutely_15')) {
     return reply({ current: { precipitation: 0 }, minutely_15: { precipitation: raining ? [0, 0, 0.3, 0.8, 1, 1, 0.5, 0.2] : [0, 0, 0, 0, 0, 0, 0, 0] },

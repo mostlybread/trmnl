@@ -367,6 +367,10 @@
 </div>
 {% endtemplate %}
 
+{% template warning_sign %}
+<svg class="wx-warning-sign" viewBox="0 0 24 24" width="1.15em" height="1.15em"><path d="M12 2.5L23 21.5H1z" fill="currentColor"/><g class="wx-warning-mark"><rect x="10.6" y="8.5" width="2.8" height="7"/><rect x="10.6" y="17" width="2.8" height="2.6"/></g></svg>
+{% endtemplate %}
+
 <style>
   .wx-chart text { font-family: var(--font-small-font-family); fill: black; }
   .wx-chart .t-temp { font-family: var(--value-font-family); font-size: 21px; font-weight: 600; }
@@ -412,4 +416,13 @@
   .wx-now-words { font-size: 30px; font-weight: 700; line-height: 1; margin-bottom: 3px; white-space: nowrap; }
   .wx-now-line { font-size: 21px; font-weight: 500; line-height: 1.1; white-space: nowrap; }
   .wx-now-line b { font-weight: 800; }
+  /* Met Office warnings, only there while one is in force or coming up */
+  .wx-warning { display: flex; align-items: center; gap: 14px; border: 3px solid black; font-family: var(--value-font-family); color: black; line-height: 1; white-space: nowrap; }
+  .wx-warning-level { display: flex; align-items: center; gap: 8px; background: black; color: white; font-size: 21px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 12px 5px 9px; }
+  .wx-warning-level .wx-warning-mark { fill: black; }
+  .wx-warning-sign { flex: 0 0 auto; vertical-align: -0.2em; }
+  .wx-card--warning .wx-warning-mark { fill: white; }
+  .wx-card--warning .wx-card-words { white-space: normal; font-size: 20px; }
+  .wx-warning-kind { font-size: 26px; font-weight: 800; }
+  .wx-warning-when { font-size: 22px; font-weight: 600; margin-left: auto; padding-right: 12px; }
 </style>
