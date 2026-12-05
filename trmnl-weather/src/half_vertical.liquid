@@ -1,3 +1,4 @@
+{%- if wx_ok %}
 <div class="layout layout--col layout--top layout--stretch-x gap">
   <div class="flex flex--row flex--left flex--center-y gap w--full">
     {% render "weather_icon", code: current.weather_code, night: night, size: 64 %}
@@ -19,6 +20,11 @@
     {% render "day", daily: daily, i: 2, size: 40, compact: true %}
   </div>
 </div>
+{%- else %}
+<div class="layout layout--col layout--center">
+  {% render "wx_unavailable", reason: wx_reason %}
+</div>
+{%- endif %}
 
 <div class="title_bar">
   <span class="title">Weather</span>

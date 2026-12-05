@@ -11,6 +11,13 @@
 {%- comment -%} No clock: the screen only redraws every refresh, so a time would always be stale {%- endcomment -%}
 {%- assign today = now_s | date: "%A %-d %B" -%}
 {%- assign today_short = now_s | date: "%a %-d %b" -%}
+{%- comment -%}
+  No forecast (Open-Meteo didn't answer, or answered with an error such as its daily
+  limit): the views show a short "unavailable" note instead of NaN and made-up words.
+{%- endcomment -%}
+{%- assign wx_ok = false -%}
+{%- if current.temperature_2m != nil and daily.temperature_2m_max.size > 0 and hourly.time.size > 0 -%}{%- assign wx_ok = true -%}{%- endif -%}
+{%- assign wx_reason = reason | default: "" -%}
 {%- assign night = false -%}{%- if current.is_day == 0 -%}{%- assign night = true -%}{%- endif -%}
 
 {%- comment -%}
@@ -371,6 +378,15 @@
 <svg class="wx-warning-sign" viewBox="0 0 24 24" width="1.15em" height="1.15em"><path d="M12 2.5L23 21.5H1z" fill="currentColor"/><g class="wx-warning-mark"><rect x="10.6" y="8.5" width="2.8" height="7"/><rect x="10.6" y="17" width="2.8" height="2.6"/></g></svg>
 {% endtemplate %}
 
+{%- comment -%} Shown in place of the forecast when there is none. Args: big (true on the full screen). {%- endcomment -%}
+{% template wx_unavailable %}
+<div class="wx-unavailable{% if big %} wx-unavailable--big{% endif %}">
+  <div class="wx-unavailable-title">Forecast unavailable</div>
+  <div class="wx-unavailable-text">The weather service didn't answer just now. It'll try again at the next refresh.</div>
+  {%- if reason != "" %}<div class="wx-unavailable-why">{{ reason | truncate: 90 }}</div>{%- endif %}
+</div>
+{% endtemplate %}
+
 <style>
   .wx-chart text { font-family: var(--font-small-font-family); fill: black; }
   .wx-chart .t-temp { font-family: var(--value-font-family); font-size: 21px; font-weight: 600; }
@@ -425,4 +441,12 @@
   .wx-card--warning .wx-card-words { white-space: normal; font-size: 20px; }
   .wx-warning-kind { font-size: 26px; font-weight: 800; }
   .wx-warning-when { font-size: 22px; font-weight: 600; margin-left: auto; padding-right: 12px; }
+  .wx-unavailable { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; font-family: var(--value-font-family); color: black; }
+  .wx-unavailable-title { font-size: 26px; font-weight: 800; line-height: 1.1; }
+  .wx-unavailable-text { font-size: 18px; font-weight: 500; line-height: 1.25; }
+  .wx-unavailable-why { font-size: 15px; font-weight: 500; line-height: 1.2; border-left: 4px solid black; padding-left: 10px; }
+  .wx-unavailable--big { padding: 0 40px; }
+  .wx-unavailable--big .wx-unavailable-title { font-size: 44px; }
+  .wx-unavailable--big .wx-unavailable-text { font-size: 26px; max-width: 620px; }
+  .wx-unavailable--big .wx-unavailable-why { font-size: 20px; }
 </style>

@@ -11,6 +11,7 @@
     <span class="wx-warning-when">{{ w.when }}</span>
   </div>
   {%- endif %}
+  {%- if wx_ok %}
   <div class="wx-body">
     <div class="flex flex--col flex--left gap--small wx-main">
       <div class="flex flex--row flex--left flex--center-y gap--large w--full">
@@ -48,4 +49,7 @@
       {%- endif %}
     </div>
   </div>
+{%- else %}
+  {% render "wx_unavailable", big: true, reason: wx_reason %}
+  {%- endif %}
 </div>

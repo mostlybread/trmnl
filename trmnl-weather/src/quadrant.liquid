@@ -1,3 +1,4 @@
+{%- if wx_ok %}
 <div class="layout layout--col layout--center gap--small">
   <div class="flex flex--row flex--center-x flex--center-y gap">
     {% render "weather_icon", code: current.weather_code, night: night, size: 76 %}
@@ -7,6 +8,11 @@
   {% render "wind", speed: current.wind_speed_10m, dir: current.wind_direction_10m, gust: current.wind_gusts_10m %}
   <span class="label label--inverted rain-note">{{ summary }}</span>
 </div>
+{%- else %}
+<div class="layout layout--col layout--center">
+  {% render "wx_unavailable", reason: wx_reason %}
+</div>
+{%- endif %}
 
 <div class="title_bar">
   <span class="title">Weather</span>

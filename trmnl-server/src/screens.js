@@ -54,19 +54,31 @@ export function utcOffset(timeZone, date = new Date()) {
 }
 
 // Like TRMNL: a bare JSON array arrives as { data: [...] }, a failed request as {}.
+// A failure (no answer, an error status, or JSON that says error) is tried once more
+// after a short wait; if that fails too, the error answer (or {}) goes to the template,
+// which shows "unavailable" rather than empty numbers.
 async function poll(url, headers, env) {
   if (env.TFL_KEY && url.startsWith('https://api.tfl.gov.uk/')) {
     url += (url.includes('?') ? '&' : '?') + 'app_key=' + encodeURIComponent(env.TFL_KEY);
   }
-  try {
-    const res = await fetch(url, { headers: { accept: 'application/json', ...headers } });
-    if (!res.ok) console.log(`${res.status} from ${url.split('?')[0]}`);
-    const json = await res.json();
-    return Array.isArray(json) ? { data: json } : json;
-  } catch (e) {
-    console.log(`failed ${url.split('?')[0]}: ${e}`);
-    return {};
+  const where = url.split('?')[0];
+  let last = {};
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 1500));
+    try {
+      const res = await fetch(url, { headers: { accept: 'application/json', ...headers } });
+      const text = await res.text();
+      let json;
+      try { json = JSON.parse(text); } catch { json = null; }
+      if (res.ok && json && !json.error) return Array.isArray(json) ? { data: json } : json;
+      console.log(`${res.status} from ${where}: ${text.slice(0, 200)}`);
+      last = json && !Array.isArray(json) ? json : {};
+    } catch (e) {
+      console.log(`failed ${where}: ${e}`);
+      last = {};
+    }
   }
+  return last;
 }
 
 function parseHeaders(text) {

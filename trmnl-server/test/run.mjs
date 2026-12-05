@@ -37,6 +37,7 @@ const shift = Date.now() + 120_000 - first;
 for (const a of arrivals) a.expectedArrival = new Date(Date.parse(a.expectedArrival) + shift).toISOString();
 
 let browserFails = false;
+let meteoDown = false; // Open-Meteo answering with its rate-limit error
 let raining = false; // what the rain check sees
 let warningsOn = true; // whether the Met Office feed has warnings for London
 // The warnings feed with its times moved to today: amber rain now until midnight, yellow wind in two days.
@@ -76,6 +77,9 @@ globalThis.fetch = async (input, init = {}) => {
       hourly: { precipitation_probability: raining ? [40, 80] : [5, 10] } });
   }
   if (url.includes('api.open-meteo.com') && url.includes('forecast_hours=12')) return reply(fixture('../trmnl-radar/tests/fixtures/open-meteo.json'));
+  if (url.includes('api.open-meteo.com') && meteoDown) {
+    return new Response(JSON.stringify({ error: true, reason: 'Daily API request limit exceeded. Please try again tomorrow.' }), { status: 429 });
+  }
   if (url.includes('api.open-meteo.com')) return reply(fixture('../trmnl-weather/tests/fixtures/open-meteo.json'));
   if (url.includes('/browser-rendering/screenshot')) {
     if (browserFails) return new Response('limit reached', { status: 429 });
@@ -207,6 +211,20 @@ const failed = await worker.fetch(new Request(`${base}/screen/weather-abc.png`),
 assert.equal(failed.status, 200);
 assert.ok(Number(failed.headers.get('content-length')) > 1000);
 browserFails = false;
+
+// No forecast from Open-Meteo: a plain "unavailable" note, never NaN.
+meteoDown = true;
+const callsBefore = calls.length;
+const downHtml = await (await get('/screen/weather.html')).text();
+assert.ok(!downHtml.includes('NaN'), 'NaN on the weather screen');
+assert.match(downHtml, /Forecast unavailable/);
+assert.match(downHtml, /Daily API request limit exceeded/);
+assert.equal(calls.slice(callsBefore).filter((u) => u.includes('api.open-meteo.com')).length, 2); // tried twice
+writeFileSync(join(out, 'weather-down.html'), downHtml);
+const downPng = await (await get('/screen/weather-down.png')).arrayBuffer();
+writeFileSync(join(out, 'weather-down.png'), Buffer.from(downPng));
+meteoDown = false;
+assert.ok(!readFileSync(join(out, 'weather.html'), 'utf8').includes('Forecast unavailable'));
 
 const transportHtml = readFileSync(join(out, 'transport.html'), 'utf8');
 assert.match(transportHtml, /Champion Grove|Bus stop/);
