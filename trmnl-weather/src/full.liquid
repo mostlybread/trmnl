@@ -1,7 +1,11 @@
 <div class="wx-full">
   <div class="wx-head">
     <span class="wx-date">{{ today }}</span>
+    {%- if reminders.size > 0 %}
+    <span class="reminder">{% render "reminder_icon" %}{{ reminders | join: " · " }}</span>
+    {%- else %}
     <span class="wx-place">{{ place }}</span>
+    {%- endif %}
   </div>
   {%- if warnings.size > 0 %}
   {%- assign w = warnings[0] %}

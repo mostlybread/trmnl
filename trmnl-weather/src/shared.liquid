@@ -374,6 +374,10 @@
 </div>
 {% endtemplate %}
 
+{% template reminder_icon %}
+<svg class="reminder-icon" viewBox="0 0 24 24" width="1.25em" height="1.25em"><rect x="8.5" y="1" width="7" height="3.2" rx="0.8" fill="currentColor"/><path d="M9.3 5.2h5.4v2.6l2.6 3.6V21a2 2 0 0 1-2 2H8.7a2 2 0 0 1-2-2v-9.6l2.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.6 14h8.8v7a1.1 1.1 0 0 1-1.1 1.1H8.7A1.1 1.1 0 0 1 7.6 21z" fill="currentColor"/></svg>
+{% endtemplate %}
+
 {% template warning_sign %}
 <svg class="wx-warning-sign" viewBox="0 0 24 24" width="1.15em" height="1.15em"><path d="M12 2.5L23 21.5H1z" fill="currentColor"/><g class="wx-warning-mark"><rect x="10.6" y="8.5" width="2.8" height="7"/><rect x="10.6" y="17" width="2.8" height="2.6"/></g></svg>
 {% endtemplate %}
@@ -411,6 +415,9 @@
   .wx-body > .wx-main { flex: 1 1 0; }
   .wx-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 3px solid black; padding-bottom: 6px; }
   .wx-date { font-family: var(--value-font-family); font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.01em; }
+  /* Household reminders (milk mornings): a black pill where the place name goes */
+  .reminder { display: inline-flex; align-items: center; gap: 8px; align-self: center; background: black; color: white; font-family: var(--value-font-family); font-size: 24px; font-weight: 800; line-height: 1; padding: 5px 14px 5px 10px; border-radius: 6px; white-space: nowrap; }
+  .reminder-icon { flex: 0 0 auto; }
   .wx-place { font-family: var(--value-font-family); font-size: 17px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
   .wx-summary { font-family: var(--value-font-family); font-size: 24px; font-weight: 650; line-height: 1.2; color: black; border-left: 5px solid black; padding: 2px 0 2px 12px; align-self: stretch; }
   .wx-key { display: inline-block; width: 0.9em; height: 0.9em; border: 1.5px solid black; vertical-align: -0.1em; }

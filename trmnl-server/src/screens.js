@@ -4,6 +4,7 @@
 import { Liquid } from 'liquidjs';
 import plugins from './plugins.generated.js';
 import { fetchWarnings } from './warnings.js';
+import { remindersNow } from './reminders.js';
 
 export const SCREENS = Object.keys(plugins);
 
@@ -104,6 +105,8 @@ export async function screenData(name, env) {
   ]);
   const data = responses.length === 1 ? responses[0] : Object.fromEntries(responses.map((r, i) => [`IDX_${i}`, r]));
   if (warnings) data.warnings = warnings;
+  // Household reminders due now (milk on delivery mornings), for any screen.
+  data.reminders = remindersNow(env);
   return { fields, data };
 }
 

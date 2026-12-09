@@ -23,5 +23,8 @@
 
 <div class="title_bar">
   <span class="title">Departures</span>
+  {%- if reminders.size > 0 %}
+  <span class="reminder">{% render "reminder_icon" %}{{ reminders | join: " · " }}</span>
+  {%- endif %}
   <span class="instance">Updated {{ now_local }}</span>
 </div>

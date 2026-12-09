@@ -26,6 +26,10 @@
   One bus stop: its name, then a row per route, "40  Aldgate / 2, 11, 23 min".
   Args: stop_arrivals, now_s, max_routes, times_per_route, hide_under_mins (drop buses you can't make).
 {%- endcomment -%}
+{% template reminder_icon %}
+<svg class="reminder-icon" viewBox="0 0 24 24" width="1.25em" height="1.25em"><rect x="8.5" y="1" width="7" height="3.2" rx="0.8" fill="currentColor"/><path d="M9.3 5.2h5.4v2.6l2.6 3.6V21a2 2 0 0 1-2 2H8.7a2 2 0 0 1-2-2v-9.6l2.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.6 14h8.8v7a1.1 1.1 0 0 1-1.1 1.1H8.7A1.1 1.1 0 0 1 7.6 21z" fill="currentColor"/></svg>
+{% endtemplate %}
+
 {% template bus_stop %}
 {%- assign routes = stop_arrivals | map: "lineName" | uniq -%}
 {%- assign first = stop_arrivals | first -%}
@@ -118,6 +122,9 @@
 {% endtemplate %}
 
 <style>
+  /* Household reminders (milk mornings): a black pill in the title bar */
+  .reminder { display: inline-flex; align-items: center; gap: 8px; margin-left: 16px; background: black; color: white; font-family: var(--value-font-family); font-size: 22px; font-weight: 800; line-height: 1; padding: 5px 14px 5px 10px; border-radius: 6px; white-space: nowrap; }
+  .reminder-icon { flex: 0 0 auto; }
   /* Inverted route number so it reads from across the room */
   .route { background: black; color: white; min-width: 2.6em; padding: 0 0.2em; text-align: center; }
   .stretch { flex: 1; min-width: 0; }
