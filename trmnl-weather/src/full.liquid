@@ -2,7 +2,7 @@
   <div class="wx-head">
     <span class="wx-date">{{ today }}</span>
     {%- if reminders.size > 0 %}
-    <span class="reminder">{% render "reminder_icon" %}{{ reminders | join: " · " }}</span>
+    {%- for r in reminders %}<span class="reminder">{% render "reminder_icon", icon: r.icon %}{{ r.text }}</span>{% endfor %}
     {%- else %}
     <span class="wx-place">{{ place }}</span>
     {%- endif %}

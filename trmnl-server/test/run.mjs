@@ -109,7 +109,7 @@ const env = {
   CF_API_TOKEN: 'token',
   FRAMEWORK_HOST: process.env.FRAMEWORK_HOST || 'https://trmnl.com',
   // Always due in the test, so both screens draw it. NO_REMINDER=1 to see them without.
-  REMINDERS: process.env.NO_REMINDER ? 'off' : 'Mon,Tue,Wed,Thu,Fri,Sat,Sun 0-24 Get the milk in',
+  REMINDERS: process.env.NO_REMINDER ? 'off' : process.env.REMINDER || 'Mon,Tue,Wed,Thu,Fri,Sat,Sun 0-24 Get the milk in',
 };
 const base = 'https://trmnl.example.workers.dev/test-secret-123456';
 const get = (path, headers = {}) => worker.fetch(new Request(base + path, { headers }), env);
@@ -178,7 +178,7 @@ for (const [source, expected] of [['timer', 'weather'], ['button', 'transport']]
   const html = await (await get(`/screen/${expected}.html`)).text();
   writeFileSync(join(out, `${expected}.html`), html);
   assert.ok(!html.includes('Liquid error'), 'Liquid error in page');
-  if (!process.env.NO_REMINDER) assert.ok(html.includes('Get the milk in'), `no milk reminder on ${expected}`);
+  if (!process.env.NO_REMINDER) assert.ok(html.includes('class="reminder"') && html.includes('reminder-icon'), `no reminder on ${expected}`);
 }
 
 // With rain near, a timer wake brings up the radar, drawn from the test tiles.
