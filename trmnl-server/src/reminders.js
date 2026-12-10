@@ -1,13 +1,14 @@
 // Household reminders shown on the screens at set times, such as getting the milk
 // in on delivery mornings. Each one is "Days hours Words", several split by ";":
-//   REMINDERS = "Mon,Wed,Fri 06-12 Get the milk in; Thu 17-24 [Landfill|Recycling from 2026-12-10] bin out"
+//   REMINDERS = "Mon,Wed,Fri 06-12 Get the milk in; Thu 17-24 [Green|Blue from 2026-12-10] bin out"
 // Hours are local (TIME_ZONE), from the first hour up to but not including the
 // second. [A|B from DATE] takes turns week by week: A in the week of DATE, B the
-// next, and so on. The icon comes from the words (milk, recycling, landfill/bin).
+// next, and so on. The icon comes from the words: milk; blue or recycling (bin
+// with arrows); green, landfill or other bins (solid bin).
 // REMINDERS=off shows none.
 
 export const DEFAULT_REMINDERS =
-  'Mon,Wed,Fri 06-12 Get the milk in; Thu 17-24 [Landfill|Recycling from 2026-12-10] bin out';
+  'Mon,Wed,Fri 06-12 Get the milk in; Thu 17-24 [Green|Blue from 2026-12-10] bin out';
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const WEEK = 7 * 86400000;
 
@@ -36,7 +37,7 @@ function rotate(text, today) {
 export function reminderIcon(text) {
   const t = text.toLowerCase();
   if (t.includes('milk')) return 'milk';
-  if (t.includes('recycl')) return 'recycling';
+  if (t.includes('recycl') || t.includes('blue')) return 'recycling';
   if (t.includes('landfill') || t.includes('rubbish') || t.includes('bin')) return 'landfill';
   return '';
 }
