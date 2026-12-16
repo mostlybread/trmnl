@@ -42,7 +42,12 @@ export function reminderIcon(text) {
   return '';
 }
 
-// The reminders due now, as { text, icon }.
+// How many looks a reminder takes turns with, one per day, so it doesn't fade into
+// the background. The screens style them as .reminder--1 to .reminder--5.
+// REMINDER_LOOK=1..5 keeps one look every day.
+export const LOOKS = 5;
+
+// The reminders due now, as { text, icon, look }.
 export function remindersNow(env, date = new Date()) {
   const setting = env.REMINDERS ?? DEFAULT_REMINDERS;
   if (String(setting).trim().toLowerCase() === 'off') return [];
@@ -59,6 +64,6 @@ export function remindersNow(env, date = new Date()) {
     .filter((r) => r.days.includes(day) && hour >= r.from && hour < r.until)
     .map((r) => {
       const text = rotate(r.text, today);
-      return { text, icon: reminderIcon(text) };
+      return { text, icon: reminderIcon(text), look: Number(env.REMINDER_LOOK) || (Math.round(today / 86400000) % LOOKS) + 1 };
     });
 }

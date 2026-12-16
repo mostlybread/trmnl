@@ -132,6 +132,11 @@
   /* Household reminders (milk mornings): a black pill in the title bar */
   .reminder { display: inline-flex; align-items: center; gap: 8px; margin-left: 16px; background: black; color: white; font-family: var(--value-font-family); font-size: 22px; font-weight: 800; line-height: 1; padding: 5px 14px 5px 10px; border-radius: 6px; white-space: nowrap; }
   .reminder-icon { flex: 0 0 auto; }
+  /* A different look each day (look 1-5 from the date), so it keeps catching the eye */
+  .reminder--2 { background: white; color: black; box-shadow: inset 0 0 0 4px black; }
+  .reminder--3 { box-shadow: inset 0 0 0 3px black, inset 0 0 0 5px white; padding-left: 13px; padding-right: 17px; }
+  .reminder--4 { flex-direction: row-reverse; border-radius: 0; text-transform: uppercase; letter-spacing: 0.08em; font-size: 20px; padding: 7px 10px 7px 16px; }
+  .reminder--5 { background: white; color: black; border: 3px dashed black; border-radius: 999px; font-style: italic; padding: 2px 18px 2px 12px; }
   /* Inverted route number so it reads from across the room */
   .route { background: black; color: white; min-width: 2.6em; padding: 0 0.2em; text-align: center; }
   .stretch { flex: 1; min-width: 0; }
