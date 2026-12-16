@@ -43,9 +43,9 @@ export function reminderIcon(text) {
 }
 
 // How many looks a reminder takes turns with, one per day, so it doesn't fade into
-// the background. The screens style them as .reminder--1 to .reminder--5.
-// REMINDER_LOOK=1..5 keeps one look every day.
-export const LOOKS = 5;
+// the background. The screens style them as .reminder--1 to .reminder--6.
+// REMINDER_LOOK=1..6 keeps one look every day.
+export const LOOKS = 6;
 
 // The reminders due now, as { text, icon, look }.
 export function remindersNow(env, date = new Date()) {

@@ -136,6 +136,10 @@ export async function renderBody(name, env, { fields, data }) {
   return engine.parseAndRender(shared + plugins[name].full, context);
 }
 
+// Each reminder look has its own font (see .reminder--N in the plugins' CSS),
+// loaded only when a reminder is on the page.
+const REMINDER_FONTS = '<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bebas+Neue&family=Pacifico&family=Permanent+Marker&family=Space+Mono:wght@700&display=swap" rel="stylesheet">';
+
 export function page(body, env) {
   const host = env.FRAMEWORK_HOST || 'https://trmnl.com';
   const version = env.FRAMEWORK_VERSION || 'latest';
@@ -148,6 +152,7 @@ export function page(body, env) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+${body.includes('reminder--') ? REMINDER_FONTS : ''}
 <style>
   /* Pure black and white, as the e-ink panel shows it. Grey edges on text would
      make the PNG several times bigger, and the TRMNL OG only takes up to 90 KB. */
