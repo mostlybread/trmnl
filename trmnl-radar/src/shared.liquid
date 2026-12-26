@@ -227,6 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // 2. Rain, as patterns: light = stripes, moderate = grid, heavy = solid
   var canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H; box.appendChild(canvas);
+  var arrows = svg('rr-arrows');                    // rain movement arrows: over the rain, under the labels
   var marks = svg('rr-marks');
   var near = document.getElementById('rr-near');
 
@@ -340,6 +341,37 @@ document.addEventListener('DOMContentLoaded', function () {
       short[Math.round(ang / 45) % 8] + ' at ' + Math.round(m.kmh / 1.609) + ' mph';
   }
 
+  // Arrows on the rain showing which way it's moving: up to 4, spread out, on its leading edge,
+  // clear of the town labels. White with a black outline, so they show on any rain pattern.
+  function drawArrows(grid, m) {
+    var len = Math.hypot(m.sx, m.sy), ux = m.sx / len, uy = m.sy / len, cand = [], cx = 0, cy = 0, n = 0, k;
+    for (k = 0; k < grid.length; k++) if (grid[k]) { cx += k % GW; cy += Math.floor(k / GW); n++; }
+    cx = cx / n * CELL; cy = cy / n * CELL;
+    function rainAt(x, y) {   // rain in most of the 5x5 cells around (x, y)?
+      var gx = Math.floor(x / CELL), gy = Math.floor(y / CELL), c = 0;
+      for (var y2 = gy - 2; y2 <= gy + 2; y2++) for (var x2 = gx - 2; x2 <= gx + 2; x2++)
+        if (x2 >= 0 && y2 >= 0 && x2 < GW && y2 < GH && grid[y2 * GW + x2]) c++;
+      return c >= 18;
+    }
+    for (var y = 30; y < H - 30; y += 18) for (var x = 30; x < W - 30; x += 18)
+      if (rainAt(x, y)) cand.push([x, y, (x - cx) * ux + (y - cy) * uy]);
+    cand.sort(function (p, q) { return q[2] - p[2]; });      // furthest along the direction of travel first
+    var L = 26, chosen = [];
+    cand.forEach(function (c) {
+      if (chosen.length >= 4) return;
+      var x0 = c[0] - ux * L, y0 = c[1] - uy * L, x1 = c[0] + ux * L, y1 = c[1] + uy * L;
+      var b = [Math.min(x0, x1) - 12, Math.min(y0, y1) - 12, Math.abs(x1 - x0) + 24, Math.abs(y1 - y0) + 24];
+      if (!free(b) || chosen.some(function (o) { return Math.hypot(o[0] - c[0], o[1] - c[1]) < 120; })) return;
+      chosen.push(c);
+    });
+    var ang = Math.atan2(uy, ux) * 180 / Math.PI;
+    chosen.forEach(function (c) {
+      // Pointing right before rotating: a shaft and a wide head, 52 px long
+      el(arrows, 'path', { d: 'M-26 -5H6V-14L26 0L6 14V5H-26Z', fill: 'white', stroke: 'black', 'stroke-width': 3,
+        'stroke-linejoin': 'round', transform: 'translate(' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + ') rotate(' + ang.toFixed(1) + ')' });
+    });
+  }
+
   loadTiles(ctx, R.tiles).then(function (loaded) {
     if (!loaded.some(Boolean)) { near.textContent = 'Radar unavailable'; return; }
     var img;
@@ -374,6 +406,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var move = document.getElementById('rr-move'), move2 = document.getElementById('rr-move2');
       if (!m || !move || !move2) return;
       if (m.kmh < 5) { move.textContent = 'Rain barely moving'; return; }
+      drawArrows(grid, m);
       if (km < 2) { move.innerHTML = heading(m); return; }
       var t = arrival(grid, m);
       if (t) { near.textContent = 'Rain ' + inTime(t); move.textContent = 'Now ' + where; move2.innerHTML = heading(m); }
